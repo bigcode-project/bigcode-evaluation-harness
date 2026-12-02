@@ -1,0 +1,42 @@
+# Scoring image for the original side: every HumanEvalPack toolchain in one
+# image plus this repository (bigcode-evaluation-harness) installed, so that
+# scoring goes through the harness' own HumanEvalFixTests.process_results and
+# the Muennighoff/code_eval_octopack executor.
+#
+# Build from the repository root:
+#   docker build -f harbor_parity/Dockerfile.eval -t humanevalpack-original-eval .
+FROM golang:1.22.12-bookworm AS go
+FROM node:20.18.1-bookworm AS node
+FROM eclipse-temurin:17-jdk-jammy AS jdk
+
+FROM rust:1.83-bookworm
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        g++ libboost-dev libssl-dev python3 python3-venv python3-pip git \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=go /usr/local/go /usr/local/go
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+COPY --from=jdk /opt/java/openjdk /opt/java/openjdk
+ENV JAVA_HOME=/opt/java/openjdk \
+    GOPATH=/root/go \
+    NODE_PATH=/usr/local/lib/node_modules \
+    PATH=/opt/java/openjdk/bin:/usr/local/go/bin:/root/go/bin:/venv/bin:$PATH
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && npm i -g js-md5@0.8.3
+
+# The executor runs `go test main_test.go` in a bare temp dir (no go.mod), i.e.
+# GOPATH mode. Put testify and its dependencies on the GOPATH.
+RUN mkdir /tmp/gomod && cd /tmp/gomod \
+    && GO111MODULE=on go mod init gomod \
+    && GO111MODULE=on go get github.com/stretchr/testify/assert@v1.9.0 \
+    && GO111MODULE=on go list -m -f '{{.Path}} {{.Dir}}' all | while read p d; do \
+         if [ -n "$d" ] && [ "$p" != gomod ]; then mkdir -p "$GOPATH/src/$p" && cp -r "$d/." "$GOPATH/src/$p/"; fi; \
+       done \
+    && rm -rf /tmp/gomod
+ENV GO111MODULE=off
+
+COPY . /harness
+RUN python3 -m venv /venv && /venv/bin/pip install --no-cache-dir -e /harness
+WORKDIR /work
