@@ -452,10 +452,20 @@ If you ever get index out-of-range errors try using a number of problems `limit`
 1. Instead of BLEU Score, Exact Match is used to score the generations.
 2. Use zero-shot setting instead of 2-shot
 
-SantaCoder-FIM includes 2 tasks:
-- `StarCoderFIM`: which uses the default FIM tokens `"<fim_prefix>", "<fim_middle>", "<fim_suffix>"`, and
-- `SantaCoderFIM`: which uses SantaCoder FIM tokens `"<fim-prefix>", "<fim-middle>", "<fim-suffix>"`
-So depending on the FIM tokens used to train the model, you will need to select the appropriate task for evaluation.
+The `santacoder_fim` and `starcoder_fim` tasks use the same dataset. Their default
+prompt markers are `<fim-prefix>`, `<fim-suffix>`, `<fim-middle>` for SantaCoder
+and `<fim_prefix>`, `<fim_suffix>`, `<fim_middle>` for StarCoder. To evaluate
+another model on either task, pass its markers in prefix, suffix, middle order.
+`--stop_words` independently replaces the task's stop strings. Generation also
+stops at the tokenizer's end-of-sequence token. For example:
+
+```bash
+accelerate launch main.py \
+  --model Qwen/Qwen2.5-Coder-0.5B \
+  --tasks santacoder_fim \
+  --fim_tokens '<|fim_prefix|>' '<|fim_suffix|>' '<|fim_middle|>' \
+  --stop_words '<|endoftext|>' '<|file_sep|>'
+```
 
 We only do single generation `n_samples=1`, and use the same generation settings as before.
 Below are the commands to run the evaluation:

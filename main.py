@@ -82,6 +82,18 @@ def parse_args():
         help="A series of instruction tokens used for instruction-tuning benchamrks separated by comma e.g. <user_message>,<end_user_message>,<assistant_message>",
     )
     parser.add_argument(
+        "--fim_tokens",
+        nargs=3,
+        metavar=("PREFIX", "SUFFIX", "MIDDLE"),
+        help="Override the three prompt markers for santacoder_fim and starcoder_fim.",
+    )
+    parser.add_argument(
+        "--stop_words",
+        nargs="+",
+        metavar="STRING",
+        help="Replace the task-specific stop strings for santacoder_fim and starcoder_fim.",
+    )
+    parser.add_argument(
         "--batch_size",
         type=int,
         default=1,

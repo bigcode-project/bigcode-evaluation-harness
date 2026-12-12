@@ -1,4 +1,4 @@
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from tqdm import tqdm
 
@@ -53,22 +53,26 @@ def aggregate_per_lang_accuracy(
 
 class SantaCoderFIM(Task):
     DATASET_PATH = "bigcode/santacoder-fim-task"
+    FIM_PREFIX = "<fim-prefix>"
+    FIM_SUFFIX = "<fim-suffix>"
+    FIM_MIDDLE = "<fim-middle>"
+    STOP_WORDS = ("<|endoftext|>", "<|filename|>")
 
     def __init__(
         self,
-        fim_prefix: str = "<fim-prefix>",
-        fim_middle: str = "<fim-middle>",
-        fim_suffix: str = "<fim-suffix>",
-        stop_words: List[str] = ["<|endoftext|>", "<|filename|>"],
-        requires_execution: bool = False
+        fim_prefix: Optional[str] = None,
+        fim_middle: Optional[str] = None,
+        fim_suffix: Optional[str] = None,
+        stop_words: Optional[List[str]] = None,
+        requires_execution: bool = False,
     ):
         super().__init__(
-            stop_words=stop_words,
+            stop_words=list(self.STOP_WORDS if stop_words is None else stop_words),
             requires_execution=requires_execution,
         )
-        self.fim_prefix = fim_prefix
-        self.fim_middle = fim_middle
-        self.fim_suffix = fim_suffix
+        self.fim_prefix = self.FIM_PREFIX if fim_prefix is None else fim_prefix
+        self.fim_middle = self.FIM_MIDDLE if fim_middle is None else fim_middle
+        self.fim_suffix = self.FIM_SUFFIX if fim_suffix is None else fim_suffix
 
     def get_dataset(self):
         """Returns dataset for the task or an iterable of any object, that get_prompt can handle"""
@@ -119,17 +123,7 @@ class SantaCoderFIM(Task):
 
 
 class StarCoderFIM(SantaCoderFIM):
-    DATASET_PATH = "bigcode/santacoder-fim-task"
-
-    def __init__(self):
-        fim_prefix = "<fim_prefix>"
-        fim_middle = "<fim_middle>"
-        fim_suffix = "<fim_suffix>"
-        stop_words = ["<|endoftext|>", "<|filename|>", "<file_sep>"]
-        super().__init__(
-            stop_words=stop_words,
-            requires_execution=False,
-            fim_prefix=fim_prefix,
-            fim_middle=fim_middle,
-            fim_suffix=fim_suffix,
-        )
+    FIM_PREFIX = "<fim_prefix>"
+    FIM_SUFFIX = "<fim_suffix>"
+    FIM_MIDDLE = "<fim_middle>"
+    STOP_WORDS = SantaCoderFIM.STOP_WORDS + ("<file_sep>",)
