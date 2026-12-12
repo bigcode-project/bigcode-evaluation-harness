@@ -39,11 +39,17 @@ ALL_TASKS = sorted(list(TASK_REGISTRY))
 def get_task(task_name, args=None):
     try:
         kwargs = {}
-        if "prompt" in inspect.signature(TASK_REGISTRY[task_name]).parameters:
+        task_class = TASK_REGISTRY[task_name]
+        parameters = inspect.signature(task_class).parameters
+        if "prompt" in parameters:
             kwargs["prompt"] = args.prompt
-        if "load_data_path" in inspect.signature(TASK_REGISTRY[task_name]).parameters:
+        if "load_data_path" in parameters:
             kwargs["load_data_path"] = args.load_data_path
-        return TASK_REGISTRY[task_name](**kwargs)
+        if task_name in ("santacoder_fim", "starcoder_fim"):
+            if getattr(args, "fim_tokens", None) is not None:
+                kwargs["fim_prefix"], kwargs["fim_suffix"], kwargs["fim_middle"] = args.fim_tokens
+            kwargs["stop_words"] = getattr(args, "stop_words", None)
+        return task_class(**kwargs)
     except KeyError:
         print("Available tasks:")
         pprint(TASK_REGISTRY)
