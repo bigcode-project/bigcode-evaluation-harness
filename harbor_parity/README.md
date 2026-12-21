@@ -29,4 +29,11 @@ docker run --rm -v "$PWD/harbor_parity:/hp" humanevalpack-original-eval \
     python /hp/score.py --output-dir /hp/outputs/run1
 ```
 
-Results (pass@1 %, 3 runs): 98.75 / 97.50 / 100.00 (mean 98.75 +/- 0.72 SEM).
+Original-side pass@1 was 98.75%, 98.75%, and 100.00% across the three
+[80-task runs](https://huggingface.co/datasets/Mingqwq111/humanevalpack-parity-experiments/tree/5218fb12c8bc034d3fb6c39e4ee08f42ef4a6920/adapters/humanevalpack/results_collection)
+(99.17% ± 0.42 percentage points, mean ± sample SEM).
+
+In run 2, an endpoint connection error prevented any model response for
+`java-119`. The December 16, 2026 rerun passed, bringing the count from
+78/80 to 79/80. The [original-side archive](https://huggingface.co/datasets/Mingqwq111/humanevalpack-parity-experiments/tree/5218fb12c8bc034d3fb6c39e4ee08f42ef4a6920/adapters/humanevalpack/original_parity)
+keeps the first attempt in `discarded/run2-java119-attempt1/`.
