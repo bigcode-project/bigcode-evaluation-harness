@@ -60,7 +60,9 @@ def parallel_generations(
                 print(
                     f"generations loaded, {n_tasks} selected from {len(generations)} with {len(generations[0])} candidates"
                 )
-        return generations[:n_tasks]
+        # Files saved from a limited run already start at the requested offset.
+        start = args.limit_start if len(generations) == len(dataset) else 0
+        return generations[start : start + n_tasks]
 
     set_seed(args.seed, device_specific=True)
 
