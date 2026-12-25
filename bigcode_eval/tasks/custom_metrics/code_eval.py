@@ -135,6 +135,16 @@ def compute_code_eval(predictions, references, k=[1, 10, 100], num_workers=4, ti
     if os.name == "nt":
         raise NotImplementedError("This metric is currently not supported on Windows.")
 
+    if len(predictions) != len(references):
+        raise ValueError(
+            f"Got {len(predictions)} prediction rows for {len(references)} references"
+        )
+    if len(predictions) == 0:
+        raise ValueError("Expected at least one task to evaluate")
+    for task_id, candidates in enumerate(predictions):
+        if len(candidates) == 0:
+            raise ValueError(f"Task {task_id} has no candidate solutions")
+
     with ThreadPoolExecutor(max_workers=num_workers) as executor:
         futures = []
         completion_id = Counter()
