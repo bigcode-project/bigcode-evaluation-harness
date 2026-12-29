@@ -62,7 +62,25 @@ class Evaluator:
         curr_generations = []  # list[list[str | None] | None]
         if intermediate_generations:
             curr_generations = [gen for gen in intermediate_generations if gen]
+            # Resume regenerates the tasks after the completed ones, so the
+            # completed entries must be a prefix of the intermediate list.
+            # Filtering out an empty entry in the middle would shift every
+            # later generation onto the wrong reference.
+            if intermediate_generations[: len(curr_generations)] != curr_generations:
+                raise ValueError(
+                    "Intermediate generations must form a completed prefix: "
+                    "an empty entry cannot be followed by a completed one. "
+                    "Remove the completed entries after the first empty entry "
+                    "or regenerate from scratch."
+                )
+            if len(curr_generations) > n_tasks:
+                raise ValueError(
+                    f"Intermediate generations contain {len(curr_generations)} "
+                    f"completed tasks, more than the {n_tasks} tasks to evaluate."
+                )
             n_tasks -= len(curr_generations)
+            if n_tasks == 0:
+                return curr_generations, references
         intermediate_save_generations_path = f"{os.path.splitext(self.args.save_generations_path)[0]}_{task_name}_intermediate.json"
         curr_sample_idx = len(curr_generations)
 
