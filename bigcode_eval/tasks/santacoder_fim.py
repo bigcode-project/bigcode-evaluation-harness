@@ -96,17 +96,20 @@ class SantaCoderFIM(Task):
         return self._stop_at_stop_token(output, self.stop_words)
         # return generation
 
-    def process_results(self, generations, references):
+    def process_results(self, generations, references, limit_start=0):
         """Takes the list of LM generations and evaluates them against ground truth references,
         returning the metric for the generations as in {"metric_name": result}.
         :param generations: list(list(str))
             list of lists containing generations
         :param references: list(str)
             list of str containing refrences
+        :param limit_start: index of the first evaluated row in the dataset
         :return: dict[str: float]
         """
         metrics = initialize_empty_metrics(LANGUAGES)
-        for idx, (gen, reference) in tqdm(enumerate(zip(generations, references))):
+        for idx, (gen, reference) in tqdm(
+            enumerate(zip(generations, references), start=limit_start)
+        ):
             language = self.get_dataset()[idx]["language"]
             for g in gen:
                 metrics[f"n_accurate_{language}"] += int(g.strip() == reference.strip())
