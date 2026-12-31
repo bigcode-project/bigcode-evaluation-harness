@@ -104,8 +104,11 @@ class Evaluator:
             if self.allow_code_execution and task.requires_execution:
                 os.environ["HF_ALLOW_CODE_EVAL"] = "1"
             print("Evaluating generations...")
-            results = task.process_results(generations, references)
-            return results
+            if "limit_start" in inspect.signature(task.process_results).parameters:
+                return task.process_results(
+                    generations, references, limit_start=self.args.limit_start
+                )
+            return task.process_results(generations, references)
 
     def save_json_files(
         self,
